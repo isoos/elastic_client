@@ -1,3 +1,7 @@
+## 0.3.16
+
+- Add `params` to `Client.search` and `IndexRef.search` to send additional URL query parameters (e.g. `preference`).
+
 ## 0.3.15
 
 - Add knn support. ([#70](https://github.com/isoos/elastic_client/pull/70) by [SaadArdati](https://github.com/SaadArdati)).
