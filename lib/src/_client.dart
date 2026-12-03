@@ -269,9 +269,8 @@ class Client {
 
   /// Search :-)
   ///
-  /// [params] are sent as additional URL query parameters of the search
-  /// request (e.g. `preference`, `routing`, `request_cache`). They take
-  /// precedence over the parameters set by this method (e.g. `search_type`).
+  /// [params] are added to the URL query parameters (e.g. `preference`) and
+  /// override the defaults (e.g. `search_type`).
   Future<SearchResult> search({
     String? index,
     String? type,
@@ -318,7 +317,6 @@ class Client {
       // search_type cannot be specified if knn is specified.
       if (knn == null) 'search_type': 'dfs_query_then_fetch',
       if (scroll != null) 'scroll': scroll.inSeconds.toString() + 's',
-      // Added last, so that the caller can override the defaults above.
       ...?params,
     };
     final rs = await _transport

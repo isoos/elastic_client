@@ -1,6 +1,6 @@
 ## 0.3.16
 
-- Add `params` to `Client.search` and `IndexRef.search` to send additional URL query parameters (e.g. `preference`).
+- Add `params` to `Client.search` and `IndexRef.search` to send additional URL query parameters (e.g. `preference`). ([#72](https://github.com/isoos/elastic_client/pull/72) by [kotaroooo0](https://github.com/kotaroooo0))
 
 ## 0.3.15
 

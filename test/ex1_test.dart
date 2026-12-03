@@ -73,6 +73,16 @@ void main() {
       expect(rs.hits.single.id, 'id-1');
     });
 
+    test('search with params', () async {
+      final index = client.index(name: 'test-ex1');
+      final rs = await index.search(
+        query: Query.prefix('field2.keyword', 'aba'),
+        params: {'preference': 'user-1'},
+      );
+      expect(rs.totalCount, 1);
+      expect(rs.hits.single.id, 'id-1');
+    });
+
     test('count', () async {
       final index = client.index(name: 'test-count');
       await index.update(
