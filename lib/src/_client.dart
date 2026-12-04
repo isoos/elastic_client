@@ -270,7 +270,7 @@ class Client {
   /// Search :-)
   ///
   /// [params] are added to the URL query parameters (e.g. `preference`) and
-  /// override the defaults (e.g. `search_type`).
+  /// override the defaults (e.g. `search_type` or `scroll`).
   Future<SearchResult> search({
     String? index,
     String? type,
