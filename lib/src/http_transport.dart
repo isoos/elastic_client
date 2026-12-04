@@ -3,7 +3,6 @@ import 'dart:convert' as convert;
 import 'package:http/http.dart' as http;
 import 'package:http_client/http_client.dart' as http_client;
 import 'package:http_client/pkg_http_adapter.dart' as pkg_http_adapter;
-import 'package:meta/meta.dart';
 
 import 'elastic_client_impl.dart';
 

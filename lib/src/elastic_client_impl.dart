@@ -126,8 +126,7 @@ class Aggregation {
     };
   }
 
-  Aggregation(String name, Map<String, dynamic> param, Map<String, dynamic> m) {
-    this.name = name;
+  Aggregation(this.name, Map<String, dynamic> param, Map<String, dynamic> m) {
     value = m['value'];
     values = m['values'] as Map?;
     docCountErrorUpperBound = m['doc_count_error_upper_bound'] as int?;

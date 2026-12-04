@@ -311,7 +311,7 @@ class Client {
     final requestParams = {
       // search_type cannot be specified if knn is specified.
       if (knn == null) 'search_type': 'dfs_query_then_fetch',
-      if (scroll != null) 'scroll': scroll.inSeconds.toString() + 's',
+      if (scroll != null) 'scroll': '${scroll.inSeconds}s',
       ...?params,
     };
     final rs = await _transport.send(
@@ -407,7 +407,7 @@ class Client {
     final path = ['_search', 'scroll'];
     final bodyMap = {
       'scroll_id': scrollId,
-      'scroll': duration.inSeconds.toString() + 's',
+      'scroll': '${duration.inSeconds}s',
     };
     final rs = await _transport.send(Request('GET', path, bodyMap: bodyMap));
     rs.throwIfStatusNotOK(message: 'Failed to search scroll.');
@@ -490,7 +490,7 @@ class Client {
     return results;
   }
 
-  Map<String, List<dynamic>>? _extractFields(value) {
+  Map<String, List<dynamic>>? _extractFields(dynamic value) {
     if (value == null) return null;
 
     if (value is Map<String, dynamic>) {
@@ -513,7 +513,7 @@ class Client {
     throw FormatException('Unknown format for fields value: $value');
   }
 
-  Map<String, List<String>>? _extractHighlight(value) {
+  Map<String, List<String>>? _extractHighlight(dynamic value) {
     if (value == null) return null;
     if (value is Map<String, dynamic>) {
       final highlights = <String, List<String>>{};

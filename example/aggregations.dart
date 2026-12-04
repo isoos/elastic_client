@@ -17,7 +17,9 @@ Future<void> main() async {
       },
     },
   );
-  rs3.aggregations!['agg1']!.buckets!.forEach((i) => print(i.toMap()));
+  for (final i in rs3.aggregations!['agg1']!.buckets!) {
+    print(i.toMap());
+  }
   // {key: Bob, docCount: 1}
   // {key: Joe, docCount: 1}
   // {key: Sue, docCount: 1}
@@ -66,11 +68,11 @@ Future<void> main() async {
       },
     },
   );
-  rs6.aggregations!['agg1']!.buckets!.forEach((b) {
-    b.aggregations!['agg1_agg1']!.buckets!.forEach((b2) {
+  for (final b in rs6.aggregations!['agg1']!.buckets!) {
+    for (final b2 in b.aggregations!['agg1_agg1']!.buckets!) {
       print('${b.key} ${b2.toMap()}');
-    });
-  });
+    }
+  }
   // 10 {key: Joe, docCount: 1}
   // 10 {key: Sue, docCount: 1}
   // 20 {key: Bob, docCount: 1}
@@ -91,9 +93,9 @@ Future<void> main() async {
       },
     },
   );
-  rs7.aggregations!['agg1']!.buckets!.forEach((i) {
+  for (final i in rs7.aggregations!['agg1']!.buckets!) {
     print(i.aggregations!['agg1_agg1']!.hits!.map((doc) => doc.toMap()));
-  });
+  }
   // ({_index: my_index, _type: my_type, _id: my_id_1, _score: 1.0, doc: {some: data, name: Sue, distance: 10}})
   // ({_index: my_index, _type: my_type, _id: my_id_2, _score: 1.0, doc: {some: data, name: Bob, distance: 20}})
   await transport.close();
