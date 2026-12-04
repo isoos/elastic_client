@@ -108,6 +108,7 @@ class IndexRef {
     int? size,
     double? minScore,
     Map? knn,
+    Map<String, String>? params,
   }) async {
     return await _client.search(
       index: name,
@@ -126,6 +127,7 @@ class IndexRef {
       size: size,
       minScore: minScore,
       knn: knn,
+      params: params,
     );
   }
 

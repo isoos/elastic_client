@@ -268,6 +268,9 @@ class Client {
   }
 
   /// Search :-)
+  ///
+  /// [params] are added to the URL query parameters (e.g. `preference`) and
+  /// override the defaults (e.g. `search_type` or `scroll`).
   Future<SearchResult> search({
     String? index,
     String? type,
@@ -287,6 +290,7 @@ class Client {
     int? size,
     double? minScore,
     Map? knn,
+    Map<String, String>? params,
   }) async {
     final path = [
       if (index != null) index,
@@ -309,13 +313,14 @@ class Client {
       if (minScore != null) 'min_score': minScore,
       if (knn != null) 'knn': knn,
     };
-    final params = {
+    final requestParams = {
       // search_type cannot be specified if knn is specified.
       if (knn == null) 'search_type': 'dfs_query_then_fetch',
       if (scroll != null) 'scroll': scroll.inSeconds.toString() + 's',
+      ...?params,
     };
     final rs = await _transport
-        .send(Request('POST', path, params: params, bodyMap: map));
+        .send(Request('POST', path, params: requestParams, bodyMap: map));
     rs.throwIfStatusNotOK(message: 'Failed to search $query.');
     final body = rs.bodyAsMap;
     final hitsMap = body['hits'] as Map<String, dynamic>? ?? const {};
