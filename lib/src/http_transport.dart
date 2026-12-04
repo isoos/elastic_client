@@ -17,7 +17,7 @@ class HttpTransport implements Transport {
 
   /// Creates a new HttpTransport instance.
   HttpTransport({
-    @required /* String | Uri */ dynamic url,
+    required /* String | Uri */ dynamic url,
     dynamic client,
     Duration timeout = const Duration(minutes: 1),
     String? authorization,
