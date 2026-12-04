@@ -25,26 +25,25 @@ Future<void> main() async {
   await client.flushIndex(index: 'my_index');
 
   final rs1 = await client.search(
-      index: 'my_index',
-      type: 'my_type',
-      query: Query.term('some', ['data']),
-      source: true);
+    index: 'my_index',
+    type: 'my_type',
+    query: Query.term('some', ['data']),
+    source: true,
+  );
   print(rs1.toMap());
 
   print('---');
 
   final rs2 = await client.search(
-      index: 'my_index',
-      type: 'my_type',
-      query: Query.term('some', ['data']),
-      source: [
-        'some',
-        'name'
-      ],
-      sort: [
-        {'distance': 'asc'},
-        {'name.keyword': 'asc'}
-      ]);
+    index: 'my_index',
+    type: 'my_type',
+    query: Query.term('some', ['data']),
+    source: ['some', 'name'],
+    sort: [
+      {'distance': 'asc'},
+      {'name.keyword': 'asc'},
+    ],
+  );
   print(rs2.toMap());
 
   // Search by ids.
@@ -62,7 +61,10 @@ Future<void> main() async {
     doc: {'some': 'data', 'name': 'Alice', 'distance': 10},
   );
   await client.swapAlias(
-      alias: 'my_index_alias', from: 'my_index', to: 'my_second_index');
+    alias: 'my_index_alias',
+    from: 'my_index',
+    to: 'my_second_index',
+  );
   final aliases = await client.getAliases(aliases: ['my_index_*']);
   print(aliases.map((e) => {'alias': e.alias, 'index': e.index}));
   await client.removeAlias(index: 'my_second_index', alias: 'my_index_alias');

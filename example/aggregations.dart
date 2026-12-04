@@ -8,14 +8,15 @@ Future<void> main() async {
 
   // bucket aggregation
   final rs3 = await client.search(
-      index: 'my_index',
-      type: 'my_type',
-      query: Query.matchAll(),
-      aggregations: {
-        'agg1': {
-          'terms': {'field': 'name.keyword'}
-        }
-      });
+    index: 'my_index',
+    type: 'my_type',
+    query: Query.matchAll(),
+    aggregations: {
+      'agg1': {
+        'terms': {'field': 'name.keyword'},
+      },
+    },
+  );
   rs3.aggregations!['agg1']!.buckets!.forEach((i) => print(i.toMap()));
   // {key: Bob, docCount: 1}
   // {key: Joe, docCount: 1}
@@ -23,27 +24,29 @@ Future<void> main() async {
 
   // metric aggregation (value)
   final rs4 = await client.search(
-      index: 'my_index',
-      type: 'my_type',
-      query: Query.matchAll(),
-      aggregations: {
-        'agg1': {
-          'avg': {'field': 'distance'}
-        }
-      });
+    index: 'my_index',
+    type: 'my_type',
+    query: Query.matchAll(),
+    aggregations: {
+      'agg1': {
+        'avg': {'field': 'distance'},
+      },
+    },
+  );
   print(rs4.aggregations!['agg1']!.value);
   // 13.333333333333334
 
   // metric aggregation (values)
   final rs5 = await client.search(
-      index: 'my_index',
-      type: 'my_type',
-      query: Query.matchAll(),
-      aggregations: {
-        'agg1': {
-          'percentiles': {'field': 'distance'}
-        }
-      });
+    index: 'my_index',
+    type: 'my_type',
+    query: Query.matchAll(),
+    aggregations: {
+      'agg1': {
+        'percentiles': {'field': 'distance'},
+      },
+    },
+  );
   print(rs5.aggregations!['agg1']!.values);
   // {1.0: 9.999999999999998, 5.0: 10.0, 25.0: 10.0, 50.0: 10.0, 75.0: 17.5, 95.0: 20.0, 99.0: 20.0}
 
@@ -57,10 +60,10 @@ Future<void> main() async {
         'terms': {'field': 'distance'},
         'aggs': {
           'agg1_agg1': {
-            'terms': {'field': 'name.keyword'}
-          }
-        }
-      }
+            'terms': {'field': 'name.keyword'},
+          },
+        },
+      },
     },
   );
   rs6.aggregations!['agg1']!.buckets!.forEach((b) {
@@ -82,10 +85,10 @@ Future<void> main() async {
         'terms': {'field': 'distance'},
         'aggs': {
           'agg1_agg1': {
-            'top_hits': {'size': 1}
-          }
-        }
-      }
+            'top_hits': {'size': 1},
+          },
+        },
+      },
     },
   );
   rs7.aggregations!['agg1']!.buckets!.forEach((i) {

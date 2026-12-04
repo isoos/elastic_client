@@ -15,9 +15,7 @@ class IndexRef {
   Future<int> count({Map? query}) => _client.count(index: name, query: query);
 
   /// Updates index definition with [content].
-  Future<void> update({
-    Map<String, dynamic>? content,
-  }) =>
+  Future<void> update({Map<String, dynamic>? content}) =>
       _client.updateIndex(index: name, content: content);
 
   /// Flush index.
@@ -69,10 +67,7 @@ class IndexRef {
       );
 
   /// Bulk update [docs] in index.
-  Future<bool> updateDocs({
-    required List<Doc> docs,
-    int batchSize = 100,
-  }) =>
+  Future<bool> updateDocs({required List<Doc> docs, int batchSize = 100}) =>
       _client.updateDocs(
         docs: docs,
         batchSize: batchSize,
@@ -135,8 +130,9 @@ class IndexRef {
   ///
   /// WARNING: this is not a finalized API, may change in the future.
   Future<Map<String, dynamic>> getMapping() async {
-    final rs =
-        await _client._transport.send(Request('GET', [name, '_mapping']));
+    final rs = await _client._transport.send(
+      Request('GET', [name, '_mapping']),
+    );
     rs.throwIfStatusNotOK(message: 'Failed to get mapping for $name.');
     return rs.bodyAsMap;
   }

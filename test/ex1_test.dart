@@ -16,9 +16,7 @@ void main() {
         name: 'elasticsearch_$port',
         cleanup: true,
         ports: ['127.0.0.1:$port:9200'],
-        environment: {
-          'discovery.type': 'single-node',
-        },
+        environment: {'discovery.type': 'single-node'},
         readySignal: (line) {
           return line.contains('publish_address') &&
               line.contains('bound_addresses') &&
@@ -39,10 +37,7 @@ void main() {
       await index.update(
         content: {
           'settings': {
-            'index': {
-              'number_of_shards': 1,
-              'number_of_replicas': 0,
-            },
+            'index': {'number_of_shards': 1, 'number_of_replicas': 0},
           },
           'mappings': {
             'properties': {
@@ -54,14 +49,15 @@ void main() {
       expect(await index.exists(), isTrue);
 
       expect(
-          await index.updateDoc(
-            id: 'id-1',
-            doc: {
-              'field1': 'abcd12',
-              'field2': ['abab', 'cd'],
-            },
-          ),
-          isTrue);
+        await index.updateDoc(
+          id: 'id-1',
+          doc: {
+            'field1': 'abcd12',
+            'field2': ['abab', 'cd'],
+          },
+        ),
+        isTrue,
+      );
       await index.flush();
       await Future.delayed(Duration(seconds: 2));
 
@@ -88,10 +84,7 @@ void main() {
       await index.update(
         content: {
           'settings': {
-            'index': {
-              'number_of_shards': 1,
-              'number_of_replicas': 0,
-            },
+            'index': {'number_of_shards': 1, 'number_of_replicas': 0},
           },
           'mappings': {
             'properties': {
@@ -101,27 +94,21 @@ void main() {
         },
       );
       expect(await index.exists(), isTrue);
-      await index.updateDoc(
-        id: 'id-1',
-        doc: {
-          'field1': 'abcd12',
-        },
-      );
-      await index.updateDoc(
-        id: 'id-2',
-        doc: {
-          'field1': 'efgb',
-        },
-      );
+      await index.updateDoc(id: 'id-1', doc: {'field1': 'abcd12'});
+      await index.updateDoc(id: 'id-2', doc: {'field1': 'efgb'});
       await index.flush();
       await Future.delayed(Duration(seconds: 2));
       expect(await index.count(), 2);
       expect(
-          await index.count(
-              query: Query.bool(must: [
-            Query.term('field1', ['abcd12'])
-          ])),
-          1);
+        await index.count(
+          query: Query.bool(
+            must: [
+              Query.term('field1', ['abcd12']),
+            ],
+          ),
+        ),
+        1,
+      );
     });
 
     tearDownAll(() async {

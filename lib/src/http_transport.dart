@@ -34,7 +34,9 @@ class HttpTransport implements Transport {
       ...request.pathSegments,
     ];
     final newUri = _uri.replace(
-        pathSegments: pathSegments, queryParameters: request.params);
+      pathSegments: pathSegments,
+      queryParameters: request.params,
+    );
     final rq = http.Request(request.method, newUri);
     if (_authorization != null) {
       rq.headers['Authorization'] = _authorization!;
@@ -47,8 +49,11 @@ class HttpTransport implements Transport {
     }
     final rs = await _httpClient.send(rq).timeout(_timeout);
     final warning = rs.headers['warning'];
-    return Response(rs.statusCode, await rs.stream.bytesToString(),
-        warning: warning);
+    return Response(
+      rs.statusCode,
+      await rs.stream.bytesToString(),
+      warning: warning,
+    );
   }
 
   @override

@@ -8,10 +8,7 @@ class Client {
   Client(this._transport);
 
   /// Shorthand operations for index.
-  IndexRef index({
-    required String name,
-    String? type,
-  }) =>
+  IndexRef index({required String name, String? type}) =>
       IndexRef._(this, name, type);
 
   /// Returns weather [index] exists.
@@ -31,8 +28,9 @@ class Client {
 
   /// Flush [index].
   Future<void> flushIndex({required String index}) async {
-    final rs = await _transport.send(Request('POST', [index, '_flush'],
-        params: {'wait_if_ongoing': 'true'}));
+    final rs = await _transport.send(
+      Request('POST', [index, '_flush'], params: {'wait_if_ongoing': 'true'}),
+    );
     rs.throwIfStatusNotOK(message: 'Index flust failed.');
   }
 
@@ -53,16 +51,13 @@ class Client {
     final rs = await _transport.send(
       Request(
         'GET',
-        [
-          '_cat',
-          'aliases',
-          if (aliases.isNotEmpty) aliases.join(','),
-        ],
+        ['_cat', 'aliases', if (aliases.isNotEmpty) aliases.join(',')],
         params: {'format': 'json'},
       ),
     );
     rs.throwIfStatusNotOK(
-        message: 'Unable to get aliases information with $aliases.');
+      message: 'Unable to get aliases information with $aliases.',
+    );
     final body = rs.bodyAsList;
     return body
         .map(
@@ -78,16 +73,13 @@ class Client {
   }
 
   /// Add [index] to [alias].
-  Future<bool> addAlias({
-    required String alias,
-    required String index,
-  }) async {
+  Future<bool> addAlias({required String alias, required String index}) async {
     final requestBody = {
       'actions': [
         {
-          'add': {'index': index, 'alias': alias}
-        }
-      ]
+          'add': {'index': index, 'alias': alias},
+        },
+      ],
     };
     final rs = await _transport.send(
       Request('POST', ['_aliases'], bodyMap: requestBody),
@@ -103,9 +95,9 @@ class Client {
     final requestBody = {
       'actions': [
         {
-          'remove': {'index': index, 'alias': alias}
-        }
-      ]
+          'remove': {'index': index, 'alias': alias},
+        },
+      ],
     };
     final rs = await _transport.send(
       Request('POST', ['_aliases'], bodyMap: requestBody),
@@ -122,12 +114,12 @@ class Client {
     final requestBody = {
       'actions': [
         {
-          'remove': {'index': from, 'alias': alias}
+          'remove': {'index': from, 'alias': alias},
         },
         {
-          'add': {'index': to, 'alias': alias}
-        }
-      ]
+          'add': {'index': to, 'alias': alias},
+        },
+      ],
     };
     final rs = await _transport.send(
       Request('POST', ['_aliases'], bodyMap: requestBody),
@@ -149,8 +141,9 @@ class Client {
       if (merge) '_update',
       if (id != null) id,
     ];
-    final rs =
-        await _transport.send(Request('POST', pathSegments, bodyMap: doc));
+    final rs = await _transport.send(
+      Request('POST', pathSegments, bodyMap: doc),
+    );
     return rs.statusCode == 200 || rs.statusCode == 201;
   }
 
@@ -178,17 +171,21 @@ class Client {
     Future send([bool last = false]) async {
       if (count == 0) return;
       if (count >= batchSize || last) {
-        final rs = await _transport
-            .send(Request('POST', pathSegments, bodyText: sb.toString()));
+        final rs = await _transport.send(
+          Request('POST', pathSegments, bodyText: sb.toString()),
+        );
         rs.throwIfStatusNotOK(
-            message: 'Unable to update batch starting with $totalCount.');
+          message: 'Unable to update batch starting with $totalCount.',
+        );
 
         // cheap test before parsing the body
         if (rs.body.contains('"errors":true')) {
           final body = convert.json.decode(rs.body) as Map<String, dynamic>;
           if (body['errors'] == true) {
-            throw TransportException('Errors detected in the bulk updated.',
-                body: rs.body);
+            throw TransportException(
+              'Errors detected in the bulk updated.',
+              body: rs.body,
+            );
           }
         }
 
@@ -199,26 +196,30 @@ class Client {
     }
 
     for (final doc in updateDocs ?? const <Doc>[]) {
-      sb.writeln(convert.json.encode({
-        'index': {
-          if (doc.index != null) '_index': doc.index,
-          if (doc.type != null) '_type': doc.type,
-          '_id': doc.id,
-        }
-      }));
+      sb.writeln(
+        convert.json.encode({
+          'index': {
+            if (doc.index != null) '_index': doc.index,
+            if (doc.type != null) '_type': doc.type,
+            '_id': doc.id,
+          },
+        }),
+      );
       sb.writeln(convert.json.encode(doc.doc));
       count++;
       await send();
     }
 
     for (final doc in deleteDocs ?? const <Doc>[]) {
-      sb.writeln(convert.json.encode({
-        'delete': {
-          if (doc.index != null) '_index': doc.index,
-          if (doc.type != null) '_type': doc.type,
-          '_id': doc.id,
-        }
-      }));
+      sb.writeln(
+        convert.json.encode({
+          'delete': {
+            if (doc.index != null) '_index': doc.index,
+            if (doc.type != null) '_type': doc.type,
+            '_id': doc.id,
+          },
+        }),
+      );
       count++;
       await send();
     }
@@ -248,21 +249,19 @@ class Client {
     required String id,
     String? type,
   }) async {
-    final rs =
-        await _transport.send(Request('DELETE', [index, type ?? '_doc', id]));
+    final rs = await _transport.send(
+      Request('DELETE', [index, type ?? '_doc', id]),
+    );
     return rs.statusCode == 200 ? 1 : 0;
   }
 
   /// Deletes documents from [index] using [query].
   ///
   /// Returns the number of deleted documents.
-  Future<int> deleteDocs({
-    required String index,
-    required Map query,
-  }) async {
-    final rs = await _transport.send(Request(
-        'POST', [index, '_delete_by_query'],
-        bodyMap: {'query': query}));
+  Future<int> deleteDocs({required String index, required Map query}) async {
+    final rs = await _transport.send(
+      Request('POST', [index, '_delete_by_query'], bodyMap: {'query': query}),
+    );
     if (rs.statusCode != 200) return 0;
     return rs.bodyAsMap['deleted'] as int? ?? 0;
   }
@@ -292,11 +291,7 @@ class Client {
     Map? knn,
     Map<String, String>? params,
   }) async {
-    final path = [
-      if (index != null) index,
-      if (type != null) type,
-      '_search',
-    ];
+    final path = [if (index != null) index, if (type != null) type, '_search'];
 
     final map = {
       if (source != null) '_source': source,
@@ -319,42 +314,47 @@ class Client {
       if (scroll != null) 'scroll': scroll.inSeconds.toString() + 's',
       ...?params,
     };
-    final rs = await _transport
-        .send(Request('POST', path, params: requestParams, bodyMap: map));
+    final rs = await _transport.send(
+      Request('POST', path, params: requestParams, bodyMap: map),
+    );
     rs.throwIfStatusNotOK(message: 'Failed to search $query.');
     final body = rs.bodyAsMap;
     final hitsMap = body['hits'] as Map<String, dynamic>? ?? const {};
     final totalCount = _extractTotalCount(hitsMap);
     final results = _extractDocList(hitsMap);
     final suggestMap = body['suggest'] as Map? ?? const {};
-    final suggestEntries =
-        suggestMap.entries.where((e) => e.value != null).map((e) {
-      final list = (e.value as List).cast<Map>();
-      final hits = list.map((map) {
-        final optionsList = (map['options'] as List).cast<Map>();
-        final options = optionsList.map((m) {
-          return SuggestHitOption(
-            m['text'] as String,
-            m['score'] as double,
-            freq: (m['freq'] ?? -1) as int,
-            highlighted: m['highlighted'] as String,
+    final suggestEntries = suggestMap.entries.where((e) => e.value != null).map(
+      (e) {
+        final list = (e.value as List).cast<Map>();
+        final hits = list.map((map) {
+          final optionsList = (map['options'] as List).cast<Map>();
+          final options = optionsList.map((m) {
+            return SuggestHitOption(
+              m['text'] as String,
+              m['score'] as double,
+              freq: (m['freq'] ?? -1) as int,
+              highlighted: m['highlighted'] as String,
+            );
+          }).toList();
+          return SuggestHit(
+            map['text'] as String,
+            map['offset'] as int,
+            map['length'] as int,
+            options,
           );
         }).toList();
-        return SuggestHit(
-          map['text'] as String,
-          map['offset'] as int,
-          map['length'] as int,
-          options,
-        );
-      }).toList();
-      return MapEntry('', hits);
-    });
+        return MapEntry('', hits);
+      },
+    );
     final suggestHits = Map.fromEntries(suggestEntries);
 
     final aggMap = body['aggregations'] as Map<String, dynamic>? ?? const {};
     final aggResult = aggMap.map<String, Aggregation>((k, v) {
-      final agg = Aggregation(k, aggregations![k] as Map<String, dynamic>,
-          v as Map<String, dynamic>);
+      final agg = Aggregation(
+        k,
+        aggregations![k] as Map<String, dynamic>,
+        v as Map<String, dynamic>,
+      );
       return MapEntry(k, agg);
     });
 
@@ -384,21 +384,19 @@ class Client {
     ];
 
     final map = {
-      'field': field ,
+      'field': field,
       if (string != null) 'string': string,
       if (caseInsensitive != null) 'case_insensitive': caseInsensitive,
       if (size != null) 'size': size,
     };
-    final rs = await _transport
-        .send(Request('POST', path, bodyMap: map));
+    final rs = await _transport.send(Request('POST', path, bodyMap: map));
     rs.throwIfStatusNotOK(message: 'Failed to retrieve term enum for $field.');
     final body = rs.bodyAsMap;
 
-    final termsResults = (body['terms']?.whereType<String>()?.toList() ?? <String>[]) as List<String> ;
+    final termsResults = (body['terms']?.whereType<String>()?.toList() ??
+        <String>[]) as List<String>;
 
-    return TermsEnumResult(
-        termsResults
-    );
+    return TermsEnumResult(termsResults);
   }
 
   /// Continue search using the scroll API.
@@ -430,8 +428,9 @@ class Client {
       clearScrollIds(scrollIds: [scrollId]);
 
   /// Clear scroll ids.
-  Future<ClearScrollResult> clearScrollIds(
-      {required List<String> scrollIds}) async {
+  Future<ClearScrollResult> clearScrollIds({
+    required List<String> scrollIds,
+  }) async {
     final path = ['_search', 'scroll'];
     final bodyMap = {'scroll_id': scrollIds};
     final rs = await _transport.send(Request('DELETE', path, bodyMap: bodyMap));
@@ -440,20 +439,22 @@ class Client {
     }
     final body = rs.bodyAsMap;
     return ClearScrollResult(
-        body['succeeded'] as bool? ?? false, body['num_freed'] as int? ?? 0);
+      body['succeeded'] as bool? ?? false,
+      body['num_freed'] as int? ?? 0,
+    );
   }
 
   /// Count the total items for the given [index].
   Future<int> count({required String index, Map? query}) async {
-    final bodyMap = {
-      if (query != null) 'query': query,
-    };
-    final rs = await _transport.send(Request(
-      'GET',
-      [index, '_count'],
-      params: {'format': 'json'},
-      bodyMap: bodyMap,
-    ));
+    final bodyMap = {if (query != null) 'query': query};
+    final rs = await _transport.send(
+      Request(
+        'GET',
+        [index, '_count'],
+        params: {'format': 'json'},
+        bodyMap: bodyMap,
+      ),
+    );
     rs.throwIfStatusNotOK(message: 'Unable to count the total of items.');
     final body = rs.bodyAsMap;
     return body['count'] as int;
@@ -473,16 +474,18 @@ class Client {
   List<Hit> _extractDocList(Map<String, dynamic> hitsMap) {
     final hitsList = (hitsMap['hits'] as List?)?.cast<Map>() ?? const <Map>[];
     final results = hitsList
-        .map((Map map) => Hit(
-              map['_id'] as String,
-              map['_source'] as Map,
-              index: map['_index'] as String?,
-              type: map['_type'] as String?,
-              score: map['_score'] as double?,
-              sort: map['sort'] as List<dynamic>?,
-              fields: _extractFields(map['fields']),
-              highlight: _extractHighlight(map['highlight']),
-            ))
+        .map(
+          (Map map) => Hit(
+            map['_id'] as String,
+            map['_source'] as Map,
+            index: map['_index'] as String?,
+            type: map['_type'] as String?,
+            score: map['_score'] as double?,
+            sort: map['sort'] as List<dynamic>?,
+            fields: _extractFields(map['fields']),
+            highlight: _extractHighlight(map['highlight']),
+          ),
+        )
         .toList();
     return results;
   }

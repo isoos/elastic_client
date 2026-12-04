@@ -15,14 +15,7 @@ class Doc {
   final double? score;
   final List<dynamic>? sort;
 
-  Doc(
-    this.id,
-    this.doc, {
-    this.index,
-    this.type,
-    this.score,
-    this.sort,
-  });
+  Doc(this.id, this.doc, {this.index, this.type, this.score, this.sort});
 
   Map<String, dynamic> toMap() {
     return {
@@ -68,8 +61,13 @@ class SearchResult {
   final Map<String, Aggregation>? aggregations;
   final String? scrollId;
 
-  SearchResult(this.totalCount, this.hits,
-      {this.suggestHits, this.aggregations, this.scrollId});
+  SearchResult(
+    this.totalCount,
+    this.hits, {
+    this.suggestHits,
+    this.aggregations,
+    this.scrollId,
+  });
 
   Map<String, dynamic> toMap() => {
         'totalCount': totalCount,
@@ -139,14 +137,16 @@ class Aggregation {
     final hitsMap = m['hits'] ?? const {};
     final hitsList = (hitsMap['hits'] as List?)?.cast<Map>() ?? const <Map>[];
     final hits = hitsList
-        .map((map) => Doc(
-              map['_id'] as String,
-              map['_source'] as Map,
-              index: map['_index'] as String,
-              type: map['_type'] as String,
-              score: (map['_score'] as double?) ?? 0.0,
-              sort: map['sort'] as List<dynamic>,
-            ))
+        .map(
+          (map) => Doc(
+            map['_id'] as String,
+            map['_source'] as Map,
+            index: map['_index'] as String,
+            type: map['_type'] as String,
+            score: (map['_score'] as double?) ?? 0.0,
+            sort: map['sort'] as List<dynamic>,
+          ),
+        )
         .toList();
     this.hits = hits.isEmpty ? null : hits;
 
@@ -158,8 +158,10 @@ class Aggregation {
       final aggMap = param['aggs'] as Map<String, dynamic>? ?? const {};
       final aggs = aggMap.map<String, Aggregation>((subName, subParam) {
         final subMap = bucketMap[subName] as Map<String, dynamic>;
-        return MapEntry(subName,
-            Aggregation(subName, subParam as Map<String, dynamic>, subMap));
+        return MapEntry(
+          subName,
+          Aggregation(subName, subParam as Map<String, dynamic>, subMap),
+        );
       });
       bucket.aggregations = aggs.isEmpty ? null : aggs;
       return bucket;
@@ -204,8 +206,10 @@ class ClearScrollResult {
   final int numFreed;
   ClearScrollResult(this.succeeded, this.numFreed);
 
-  Map<String, dynamic> toMap() =>
-      {'succeeded': succeeded, 'numFreed': numFreed};
+  Map<String, dynamic> toMap() => {
+        'succeeded': succeeded,
+        'numFreed': numFreed,
+      };
 }
 
 class TermsEnumResult {

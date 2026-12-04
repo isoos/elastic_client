@@ -17,16 +17,16 @@ abstract class Query {
         if (filter != null) 'filter': filter,
         if (should != null) 'should': should,
         if (mustNot != null) 'must_not': mustNot,
-      }
+      },
     };
   }
 
   static Map exists(String field) => {
-        'exists': {'field': field}
+        'exists': {'field': field},
       };
 
   static Map term(String field, List<String> terms) => {
-        'terms': {field: terms}
+        'terms': {field: terms},
       };
 
   static Map prefix(String field, String value) => {
@@ -39,20 +39,24 @@ abstract class Query {
         field: {
           'query': text,
           if (minimum != null) 'minimum_should_match': minimum,
-        }
+        },
       },
     };
   }
 
-  static Map matchPhrase(String field, String text,
-      {String? analyzer, String? zeroTermsQuery}) {
+  static Map matchPhrase(
+    String field,
+    String text, {
+    String? analyzer,
+    String? zeroTermsQuery,
+  }) {
     return {
       'match_phrase': {
         field: {
           'query': text,
           if (analyzer != null) 'analyzer': analyzer,
           if (zeroTermsQuery != null) 'zero_terms_query': zeroTermsQuery,
-        }
+        },
       },
     };
   }
@@ -108,18 +112,15 @@ abstract class Query {
   }
 
   static Map ids(List<String> values) => {
-        'ids': {'values': values}
+        'ids': {'values': values},
       };
 
-  static Map functionScore({
-    required dynamic query,
-    dynamic scriptScore,
-  }) {
+  static Map functionScore({required dynamic query, dynamic scriptScore}) {
     return {
       'function_score': {
         'query': query,
         if (scriptScore != null) 'script_score': scriptScore,
-      }
+      },
     };
   }
 }

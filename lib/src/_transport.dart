@@ -28,7 +28,12 @@ class Request {
   final Map<String, String>? params;
 
   Request._(
-      this.method, this.pathSegments, this.bodyText, this.headers, this.params);
+    this.method,
+    this.pathSegments,
+    this.bodyText,
+    this.headers,
+    this.params,
+  );
 
   /// Creates a new [Request] object.
   ///
@@ -43,7 +48,8 @@ class Request {
   }) {
     if (bodyMap != null && bodyText != null) {
       throw ArgumentError(
-          'Only one of "bodyMap" or "bodyText" must be specified.');
+        'Only one of "bodyMap" or "bodyText" must be specified.',
+      );
     }
     bodyText ??= bodyMap == null ? null : convert.json.encode(bodyMap);
     final headers =
